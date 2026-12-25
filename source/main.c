@@ -35,6 +35,7 @@ static void draw(int s){
 static void openPage(const char *query,int action){
  if(!urlFor(query,action,url)){notice="ID invalide. Saisis les 11 caracteres.";return;}
  args=(SysAppBrowserArgs){.url=url,.urlSize=strlen(url)+1};
+ updateCancel();
  int result=SYSSwitchToBrowser(&args);
  notice=result<0?"Ouverture du navigateur impossible.":"";
 }
@@ -50,14 +51,6 @@ static void choose(int k){
  }else if(k<43){input.pos=k;edit(&input,k);}
  else openPage(input.text,k);
 }
-static void moveCursor(unsigned b){
- int i=input.pos,row=i/10,col=i%10,n=row==4?5:10;
- if(b&VPAD_BUTTON_LEFT)col=(col+n-1)%n;
- if(b&VPAD_BUTTON_RIGHT)col=(col+1)%n;
- int next=(row+5+!!(b&VPAD_BUTTON_DOWN)-!!(b&VPAD_BUTTON_UP))%5;
- if(row!=next){if(row==4)col*=2;if(next==4)col/=2;}
- input.pos=next*10+col;
-}
 int main(void){
  WHBProcInit();
  bool ownAudio=!AXIsInit();
@@ -68,16 +61,20 @@ int main(void){
   if(!buffers[s])goto done;
   OSScreenSetBufferEx(s,buffers[s]);OSScreenEnableEx(s,1);
  }
- draw(SCREEN_DRC);draw(SCREEN_TV);
- updateStart();
+
  char lastStatus[96]="";
- bool touched=false,dirty=true;
+ bool touched=false,dirty=true,refreshTV=true,wasTyping=false;
  unsigned held=0;
  while(WHBProcIsRunning()){
-  if(!ProcUIInForeground()){dirty=true;OSSleepTicks(OSMillisecondsToTicks(30));continue;}
+  if(!ProcUIInForeground()){dirty=refreshTV=true;OSSleepTicks(OSMillisecondsToTicks(30));continue;}
   updateTick();
-  if(strcmp(lastStatus,updateStatus())){snprintf(lastStatus,sizeof lastStatus,"%s",updateStatus());dirty=true;}
-  if(dirty){draw(SCREEN_DRC);draw(SCREEN_TV);dirty=false;}
+  if(strcmp(lastStatus,updateStatus())){snprintf(lastStatus,sizeof lastStatus,"%s",updateStatus());dirty=refreshTV=true;}
+  if(dirty){
+   draw(SCREEN_DRC);
+   if(refreshTV||!typing||!wasTyping)draw(SCREEN_TV);
+   wasTyping=typing;
+   dirty=refreshTV=false;
+  }
   VPADStatus pad; VPADReadError error;
   if(VPADRead(VPAD_CHAN_0,&pad,1,&error)>0&&error==VPAD_READ_SUCCESS){
    unsigned b=pad.trigger|((pad.hold&~held)&(VPAD_BUTTON_L|VPAD_BUTTON_R));
@@ -88,15 +85,16 @@ int main(void){
    if((b&VPAD_BUTTON_L)||(down&&!touched&&tp.y<60&&tp.x>=225)){
     notice="";
     updatePress();
-    draw(SCREEN_DRC);draw(SCREEN_TV);
-    dirty=true;
+    dirty=refreshTV=true;
    }else if(down&&!touched){
     int k=typing?hit(tp.x,tp.y):homeHit(tp.x,tp.y);
     if(k>=0){choose(k);dirty=true;}
    }else if(b){
     notice="";
-    if(typing)moveCursor(b);
-    else moveHome(!!(b&VPAD_BUTTON_RIGHT)-!!(b&VPAD_BUTTON_LEFT),!!(b&VPAD_BUTTON_DOWN)-!!(b&VPAD_BUTTON_UP));
+    int dx=!!(b&VPAD_BUTTON_RIGHT)-!!(b&VPAD_BUTTON_LEFT);
+    int dy=!!(b&VPAD_BUTTON_DOWN)-!!(b&VPAD_BUTTON_UP);
+    if(typing)moveCursor(dx,dy);
+    else moveHome(dx,dy);
     if(b&VPAD_BUTTON_R)updateCancel();
     else if(b&VPAD_BUTTON_B){typing=false;focus=0;}
     else if(!typing){

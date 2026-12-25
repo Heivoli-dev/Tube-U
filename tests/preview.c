@@ -21,5 +21,19 @@ int main(void){
   int x=i<40?67+i%10*80:107+(i-40)*160;
   assert(hit(x,138+62*(i/10))==i);
  }
+ for(int i=0;i<45;i++) for(int dx=-1;dx<=1;dx++) for(int dy=-1;dy<=1;dy++){
+  input.pos=i;moveCursor(dx,dy);assert(input.pos<45);
+ }
+ for(int i=0;i<9;i++) for(int dx=-1;dx<=1;dx++) for(int dy=-1;dy<=1;dy++){
+  focus=i;moveHome(dx,dy);assert(focus>=0&&focus<9);
+ }
+ unsigned seed=17;
+ for(int i=0;i<100000;i++){
+  seed=seed*1664525u+1013904223u;
+  moveCursor((int)(seed%3)-1,(int)((seed>>5)%3)-1);
+  assert(input.pos<45);
+  edit(&input,input.pos);assert(strlen(input.text)<=LIMIT);
+  if(i%100==0){typing=(i%300!=0);render(true,"v11.1   |   L  Verifier les mises a jour");}
+ }
  return 0;
 }

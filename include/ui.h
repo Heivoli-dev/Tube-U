@@ -62,6 +62,14 @@ static void moveHome(int dx,int dy){
  else if(dx)focus=focus/3*3+(focus%3+dx+3)%3;
  else if(dy)focus=focus>=6?focus-3:focus+3;
 }
+static void moveCursor(int dx,int dy){
+ int i=input.pos,row=i/10,col=i%10,n=row==4?5:10;
+ if(dx<0)col=(col+n-1)%n;
+ if(dx>0)col=(col+1)%n;
+ int next=(row+5+dy)%5;
+ if(row!=next){if(row==4)col*=2;if(next==4)col/=2;}
+ input.pos=next*10+col;
+}
 static void render(bool pad,const char *status){
  box(0,0,854,480,0x191919ff);
  box(0,0,854,62,0x0d0d0dff);
