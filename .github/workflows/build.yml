@@ -4,28 +4,14 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
-    container: devkitpro/devkitppc:latest
     steps:
       - uses: actions/checkout@v4
-      - run: make TARGET=Tube-U APP_NAME="Tube U" APP_AUTHOR=Heivoli-dev
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Tube-U
-          path: Tube-U.wuhb
-          if-no-files-found: error
-  release:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: Tube-U
+      - run: docker run --rm -v "$PWD:/project" -w /project devkitpro/devkitppc:latest make TARGET=Tube-U APP_NAME="Tube U" APP_AUTHOR=Heivoli-dev
+      - run: test -s Tube-U.wuhb
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
