@@ -15,6 +15,10 @@ jobs:
         with:
           persist-credentials: false
       - run: cc -Wall -Werror -Iinclude tests/input.c -o /tmp/input && /tmp/input
+      - run: |
+          python3 -m pip install --target /tmp/tube-pil Pillow==13.0.0
+          PYTHONPATH=/tmp/tube-pil python3 scripts/art.py
+          cc -Iinclude tests/preview.c -o /tmp/preview && (cd /tmp && ./preview)
       - run: python3 scripts/roots.py /etc/ssl/certs/ca-certificates.crt
       - run: |
           docker run --rm -v "$PWD:/project" -w /project -e GITHUB_RUN_NUMBER -e GITHUB_RUN_ATTEMPT devkitpro/devkitppc:latest bash -ec '
@@ -25,7 +29,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --notes "Tube U · $GITHUB_SHA"
+          mkdir -p wiiu/apps/Tube-U
+          cp Tube-U.wuhb wiiu/apps/Tube-U/
+          zip -q Tube-U-SD.zip wiiu/apps/Tube-U/Tube-U.wuhb
+          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb Tube-U-SD.zip SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --notes "Accueil classique, clavier uniquement sur GamePad via X, retour avec B. Initialisation audio AX. Version expérimentale, lecture dans le navigateur et son à confirmer sur Wii U."
       - if: github.ref == 'refs/heads/prototype/autonome' && contains(github.event.head_commit.message, '[preview]')
         env:
           GH_TOKEN: ${{ github.token }}

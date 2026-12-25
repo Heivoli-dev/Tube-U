@@ -1,17 +1,17 @@
-# Tube U · prototype autonome
-Branche de validation pour Aroma. Aucun serveur local ni ordinateur requis à l’exécution. Ce prototype lance le navigateur de la Wii U. La compatibilité de YouTube et la lecture audio/vidéo sur la console restent à vérifier. Pas de lecteur natif sur cette branche.
+# Tube U · édition expérimentale pour Aroma
 
-Sur le GamePad, toucher le clavier ou utiliser la croix et A. B efface, X insère une espace, Y change la casse et − vide le champ. Avec +, ouvrir l’accueil si le champ est vide ou rechercher le texte saisi. Pour une vidéo précise, saisir les 11 caractères de l'identifiant en respectant les majuscules et choisir Lire ID.
+Au lancement, le GamePad et la télé affichent la sélection. X ou Rechercher ouvre le clavier sur le GamePad. B revient à l’accueil. Croix et A pour naviguer, ZL pour effacer une lettre, X pour une espace, Y pour changer la casse, − pour vider le champ et + pour chercher. Les touches de la rangée du bas sont aussi tactiles.
 
-Validation matérielle à faire avant diffusion : affichage TV et GamePad, alignement tactile, ouverture de l'accueil, recherche, démarrage du son et de l'image, retour et relance. La compilation seule ne valide aucun de ces points.
+Les trois films sont des raccourcis fixes, pas des recommandations personnalisées. Les recherches et les vidéos ouvrent le navigateur Wii U. Le rendu a été vérifié avec le code de l’interface sur ordinateur. La lecture YouTube, le son de lancement, la synchronisation tactile et les mises à jour restent à vérifier sur la console. L’application ne contient pas de lecteur natif.
 
-Le workflow publie une préversion uniquement avec le marqueur [preview] sur un push de cette branche.
-Modèle Makefile issu de https://github.com/devkitPro/wiiu-examples/tree/master/templates/application_make
+## Installation et mise à jour
 
-## Mise à jour sur la console
+Extraire Tube-U-SD.zip à la racine de la SD ou placer Tube-U.wuhb dans wiiu/apps/Tube-U/. La préversion 6.1 peut rechercher les versions publiques au démarrage. L vérifie ou installe la version proposée. R annule avant écriture. Fermer puis relancer après installation. Ne pas couper l’alimentation pendant le remplacement. Si la permutation est interrompue, restaurer Tube-U.wuhb.bak en Tube-U.wuhb. Le téléchargement est limité à 12 Mio et vérifié par HTTPS et SHA-256 avant et après écriture. La somme n’est pas une signature indépendante.
 
-Installer une première version compatible sous `wiiu/apps/Tube-U/Tube-U.wuhb`. Une version antérieure dépourvue du module ne peut pas se mettre à jour seule. Au démarrage, Tube U vérifie les versions publiques stables de Heivoli-dev/Tube-U en HTTPS. L confirme une version proposée ou relance la recherche. R annule avant écriture. Après installation, fermer complètement Tube U et le rouvrir.
+## Compilation
 
-Le téléchargement est limité à 12 Mio. Le programme contrôle le format et la somme SHA-256 de la version exacte avant puis après écriture du fichier temporaire. La somme provient du même dépôt, sans signature indépendante. Ne pas couper l’alimentation ni retirer la carte pendant la permutation. En cas de coupure entre les deux renommages, restaurer Tube-U.wuhb.bak en Tube-U.wuhb depuis la SD. Les tests Mac emploient un répertoire temporaire, sans accès à la carte.
+Voir .github/workflows/build.yml pour les versions et commandes. Générer les ressources avec scripts/art.py et scripts/roots.py avant make. tests/preview.c écrit trois images RGB de 854 × 480 avec le même moteur de rendu que l’application. Les tests de mise à jour sur Mac utilisent un dossier temporaire.
 
-Pour compiler, installer wiiu-curl via devkitPro, puis générer include/roots.h avec `python3 scripts/roots.py /etc/ssl/certs/ca-certificates.crt` sous Ubuntu. La CI injecte le numéro de lancement et de tentative de GitHub Actions. Seule main publie des versions stables.
+## Crédits
+
+Vignettes des films libres de Blender Foundation (CC BY 3.0, redimensionnées à l’affichage) : [Big Buck Bunny](https://www.youtube.com/watch?v=aqz-KE-bpKQ), [Sintel](https://www.youtube.com/watch?v=eRsGyueVLvQ), [Tears of Steel](https://www.youtube.com/watch?v=R6MlUcmOul8). [Licence](https://creativecommons.org/licenses/by/3.0/). Modèle Makefile de [devkitPro](https://github.com/devkitPro/wiiu-examples/tree/master/templates/application_make).
