@@ -1,16 +1,28 @@
-name: Tube U - validation sans publication
+name: Tube U
 on:
   push:
-    branches: [prototype/autonome]
+    branches: [prototype/autonome, main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: cc -Wall -Werror -Iinclude tests/input.c -o /tmp/input && /tmp/input
-      - run: docker run --rm -v "$PWD:/project" -w /project devkitpro/devkitppc:latest make TARGET=Tube-U APP_NAME="Tube U" APP_AUTHOR=Heivoli-dev
-      - run: test -s Tube-U.wuhb && sha256sum Tube-U.wuhb
+      - run: python3 scripts/roots.py /etc/ssl/certs/ca-certificates.crt
+      - run: |
+          docker run --rm -v "$PWD:/project" -w /project -e GITHUB_RUN_NUMBER -e GITHUB_RUN_ATTEMPT devkitpro/devkitppc:latest bash -ec '
+            if ! dkp-pacman -Q wiiu-curl; then dkp-pacman -Syu --noconfirm --needed wiiu-curl; fi
+            make TARGET=Tube-U APP_NAME="Tube U" APP_AUTHOR=Heivoli-dev BUILD_NUM="$GITHUB_RUN_NUMBER" BUILD_TRY="$GITHUB_RUN_ATTEMPT"'
+      - run: test -s Tube-U.wuhb && sha256sum Tube-U.wuhb > SHA256SUMS
+      - if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --notes "Tube U · $GITHUB_SHA"

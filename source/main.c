@@ -8,6 +8,7 @@
 #include <vpad/input.h>
 #include <whb/proc.h>
 #include "tube.h"
+#include "update.h"
 
 static void *buffers[2];
 static Input input;
@@ -21,7 +22,7 @@ static void draw(int s){
  OSScreenClearBufferEx(s,0x0b162aff);
  box(s,27,15,120,40,0xcd203aff);
  OSScreenPutFontEx(s,3,1,"Tube U");
- OSScreenPutFontEx(s,12,1,"YouTube    /    Navigateur Wii U");
+ OSScreenPutFontEx(s,11,1,updateStatus());
  box(s,27,60,800,44,0x18304bff);
  box(s,27,60,5,44,0x26c7ddff);
  OSScreenPutFontEx(s,3,3,input.text[0]?input.text:"Titre ou identifiant video");
@@ -62,9 +63,13 @@ int main(void){
   if(!buffers[s])goto done;
   OSScreenSetBufferEx(s,buffers[s]);OSScreenEnableEx(s,1);
  }
+ updateStart();
+ char lastStatus[96]="";
  bool touched=false,dirty=true;
  while(WHBProcIsRunning()){
   if(!ProcUIInForeground()){dirty=true;OSSleepTicks(OSMillisecondsToTicks(30));continue;}
+  updateTick();
+  if(strcmp(lastStatus,updateStatus())){snprintf(lastStatus,sizeof lastStatus,"%s",updateStatus());dirty=true;}
   if(dirty){draw(SCREEN_DRC);draw(SCREEN_TV);dirty=false;}
   VPADStatus pad; VPADReadError error;
   if(VPADRead(VPAD_CHAN_0,&pad,1,&error)>0&&error==VPAD_READ_SUCCESS){
@@ -77,7 +82,9 @@ int main(void){
     if(k>=0){input.pos=k;choose(k);dirty=true;}
    }else if(b){
     moveCursor(b);
-    if(b&VPAD_BUTTON_PLUS)choose(43);
+    if(b&VPAD_BUTTON_L)updatePress();
+    else if(b&VPAD_BUTTON_R)updateCancel();
+    else if(b&VPAD_BUTTON_PLUS)choose(43);
     else if(b&VPAD_BUTTON_A)choose(input.pos);
     else if(b&VPAD_BUTTON_B)choose(41);
     else if(b&VPAD_BUTTON_X)choose(40);
@@ -90,6 +97,7 @@ int main(void){
   OSSleepTicks(OSMillisecondsToTicks(16));
  }
 done:
+ updateShutdown();
  for(int s=0;s<2;s++)if(buffers[s])OSScreenEnableEx(s,0);
  OSScreenShutdown();
  free(buffers[0]);free(buffers[1]);WHBProcShutdown();
