@@ -5,7 +5,7 @@ Sur le GamePad, toucher le clavier ou utiliser la croix et A. B efface, X insèr
 
 Validation matérielle à faire avant diffusion : affichage TV et GamePad, alignement tactile, ouverture de l'accueil, recherche, démarrage du son et de l'image, retour et relance. La compilation seule ne valide aucun de ces points.
 
-Le workflow de cette branche teste les entrées et compile sans publier.
+Le workflow publie une préversion uniquement avec le marqueur [preview] sur un push de cette branche.
 Modèle Makefile issu de https://github.com/devkitPro/wiiu-examples/tree/master/templates/application_make
 
 ## Mise à jour sur la console
@@ -14,4 +14,4 @@ Installer une première version compatible sous `wiiu/apps/Tube-U/Tube-U.wuhb`. 
 
 Le téléchargement est limité à 12 Mio. Le programme contrôle le format et la somme SHA-256 de la version exacte avant puis après écriture du fichier temporaire. La somme provient du même dépôt, sans signature indépendante. Ne pas couper l’alimentation ni retirer la carte pendant la permutation. En cas de coupure entre les deux renommages, restaurer Tube-U.wuhb.bak en Tube-U.wuhb depuis la SD. Les tests Mac emploient un répertoire temporaire, sans accès à la carte.
 
-Pour compiler, installer wiiu-curl via devkitPro, puis générer include/roots.h avec `python3 scripts/roots.py /etc/ssl/certs/ca-certificates.crt` sous Ubuntu. La CI injecte le numéro de lancement et de tentative de GitHub Actions. Seule main publie.
+Pour compiler, installer wiiu-curl via devkitPro, puis générer include/roots.h avec `python3 scripts/roots.py /etc/ssl/certs/ca-certificates.crt` sous Ubuntu. La CI injecte le numéro de lancement et de tentative de GitHub Actions. Seule main publie des versions stables.

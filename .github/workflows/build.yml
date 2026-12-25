@@ -26,3 +26,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --notes "Tube U · $GITHUB_SHA"
+      - if: github.ref == 'refs/heads/prototype/autonome' && contains(github.event.head_commit.message, '[preview]')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p wiiu/apps/Tube-U
+          cp Tube-U.wuhb wiiu/apps/Tube-U/
+          zip -q Tube-U-SD.zip wiiu/apps/Tube-U/Tube-U.wuhb
+          gh release create "preview-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb Tube-U-SD.zip SHA256SUMS --prerelease --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --title "Tube U · Aperçu Aroma $GITHUB_RUN_NUMBER" --notes "Extraire le ZIP à la racine de la SD. Clavier GamePad et ouverture du navigateur Wii U. Lecture YouTube et mise à jour non validées sur console. Seules les futures versions stables sont proposées dans l’application."
