@@ -14,6 +14,12 @@ int main(void){
   assert(homeHit(277+224*i,160)==3+i);
   assert(homeHit(277+224*i,370)==6+i);
  }
+ assert(quitAction(false,true,false,0,0));
+ assert(quitAction(false,false,true,75,384));
+ assert(!quitAction(true,true,false,0,0));
+ assert(!quitAction(true,false,true,75,384));
+ assert(!quitAction(false,false,true,141,384));
+ assert(!quitAction(false,false,false,75,384));
  assert(homeHit(853,479)==-1);
  focus=0;moveHome(1,0);assert(focus==3);save("home.rgb",true);
  typing=true;save("keyboard.rgb",true);save("tv.rgb",false);

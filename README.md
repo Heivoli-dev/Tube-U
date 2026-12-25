@@ -1,5 +1,7 @@
 # Tube U · édition expérimentale pour Aroma
 
+HOME ouvre le menu système. Si la console refuse cette demande, Tube U demande à quitter. Sur l’accueil, − ou le bouton tactile Quitter renvoie au menu Wii U. Depuis le clavier, B puis −.
+
 Au lancement, le GamePad et la télé affichent la sélection. X ou Rechercher ouvre le clavier sur le GamePad. B revient à l’accueil. Croix et A pour naviguer, ZL pour effacer une lettre, X pour une espace, Y pour changer la casse, − pour vider le champ et + pour chercher. Les touches de la rangée du bas sont aussi tactiles.
 
 Les trois films sont des raccourcis fixes, pas des recommandations personnalisées. Les recherches et les vidéos ouvrent le navigateur Wii U. Le rendu a été vérifié avec le code de l’interface sur ordinateur. La lecture YouTube, le son de lancement, la synchronisation tactile et les mises à jour restent à vérifier sur la console. L’application ne contient pas de lecteur natif.

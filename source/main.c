@@ -5,6 +5,9 @@
 #include <malloc.h>
 #include <proc_ui/procui.h>
 #include <sysapp/switch.h>
+#include <sysapp/launch.h>
+#include <coreinit/systeminfo.h>
+#include <stdatomic.h>
 #include <vpad/input.h>
 #include <whb/proc.h>
 #include <sndcore2/core.h>
@@ -12,6 +15,12 @@
 #include "update.h"
 
 static void *buffers[2];
+static atomic_uint exitRequested;
+static uint32_t homeDenied(void *context){
+ (void)context;
+ atomic_store(&exitRequested,true);
+ return 0;
+}
 
 static char url[256];
 static SysAppBrowserArgs args;
@@ -52,7 +61,12 @@ static void choose(int k){
  else openPage(input.text,k);
 }
 int main(void){
+ // WHB may disable HOME for legacy launchers and register its own callback.
+ OSEnableHomeButtonMenu(TRUE);
  WHBProcInit();
+ if(OSIsHomeButtonMenuEnabled())
+  ProcUIRegisterCallback(PROCUI_CALLBACK_HOME_BUTTON_DENIED,homeDenied,NULL,100);
+ bool exiting=false;
  bool ownAudio=!AXIsInit();
  if(ownAudio)AXInit();
  OSScreenInit();
@@ -66,7 +80,14 @@ int main(void){
  bool touched=false,dirty=true,refreshTV=true,wasTyping=false;
  unsigned held=0;
  while(WHBProcIsRunning()){
+  if(exiting){OSSleepTicks(OSMillisecondsToTicks(16));continue;}
   if(!ProcUIInForeground()){dirty=refreshTV=true;OSSleepTicks(OSMillisecondsToTicks(30));continue;}
+  if(atomic_load(&exitRequested)){
+   updateCancel();
+   exiting=true;
+   SYSLaunchMenu();
+   continue;
+  }
   updateTick();
   if(strcmp(lastStatus,updateStatus())){snprintf(lastStatus,sizeof lastStatus,"%s",updateStatus());dirty=refreshTV=true;}
   if(dirty){
@@ -82,6 +103,11 @@ int main(void){
    VPADTouchData tp={0};
    VPADGetTPCalibratedPointEx(VPAD_CHAN_0,VPAD_TP_854X480,&tp,&pad.tpNormal);
    bool down=tp.touched&&tp.validity==VPAD_VALID;
+   if(quitAction(typing,b&VPAD_BUTTON_MINUS,down&&!touched,tp.x,tp.y)||
+      ((b&VPAD_BUTTON_HOME)&&!OSIsHomeButtonMenuEnabled())){
+    atomic_store(&exitRequested,true);
+    continue;
+   }
    if((b&VPAD_BUTTON_L)||(down&&!touched&&tp.y<60&&tp.x>=225)){
     notice="";
     updatePress();

@@ -32,7 +32,7 @@ jobs:
           mkdir -p wiiu/apps/Tube-U
           cp Tube-U.wuhb wiiu/apps/Tube-U/
           zip -q Tube-U-SD.zip wiiu/apps/Tube-U/Tube-U.wuhb
-          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb Tube-U-SD.zip SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --notes "Correctif expérimental de stabilité : démarrage sans vérification réseau, rendu allégé du clavier. L pour les mises à jour. Version expérimentale, lecture dans le navigateur et son à confirmer sur Wii U."
+          gh release create "build-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT" Tube-U.wuhb Tube-U-SD.zip SHA256SUMS --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" --notes "Retour au menu Wii U : HOME, ou depuis l’accueil la touche moins et le bouton tactile Quitter. Version expérimentale, lecture dans le navigateur et son à confirmer sur Wii U."
       - if: github.ref == 'refs/heads/prototype/autonome' && contains(github.event.head_commit.message, '[preview]')
         env:
           GH_TOKEN: ${{ github.token }}

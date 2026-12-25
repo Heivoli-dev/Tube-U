@@ -45,6 +45,9 @@ static void textAt(int x,int y,int size,unsigned c,const char *p){
 static void center(int x,int y,int size,unsigned c,const char *p){
  textAt(x-widthOf(p,size)/2,y-size*7/10,size,c,p);
 }
+static bool quitAction(bool keyboard,bool minus,bool tap,int x,int y){
+ return !keyboard&&(minus||(tap&&x>=10&&x<141&&y>=356&&y<412));
+}
 static int homeHit(int x,int y){
  if(x>=0&&x<151&&y>=81&&y<231)return (y-81)/50;
  if(x>=171&&x<843){
@@ -96,6 +99,8 @@ static void render(bool pad,const char *status){
    if(focus==i&&!typing)box(0,81+50*i,151,50,RED);
    textAt(17,94+50*i,18,WHITE,nav[i]);
   }
+  box(10,356,131,56,0x393939ff);
+  center(75,384,18,WHITE,"-  Quitter");
   textAt(171,75,22,WHITE,"Courts metrages");
   textAt(823-widthOf("BLENDER",14),82,14,GREY,"BLENDER");
   for(int k=0;k<3;k++){
