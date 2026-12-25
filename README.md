@@ -1,8 +1,9 @@
-# Tube U
-Prototype indépendant pour Wii U. Le fichier Aroma affiche uniquement un écran de diagnostic. La lecture se fait sur Mac via le lecteur intégré YouTube.
+# Tube U · prototype autonome
+Branche de validation pour Aroma. Aucun serveur local ni ordinateur requis à l’exécution. Ce prototype lance le navigateur de la Wii U. La compatibilité de YouTube et la lecture audio/vidéo sur la console restent à vérifier. Pas de lecteur natif ni de mise à jour automatique sur cette branche.
 
-Avec Python 3, ouvrir Tube U.command sur le Mac puis saisir l’adresse affichée dans le navigateur Wii U sur le même réseau privé. Ne pas partager le lien. Ctrl+C arrête le serveur.
+Sur le GamePad, toucher le clavier ou utiliser la croix et A. B efface, X insère une espace, Y change la casse et − vide le champ. Avec +, ouvrir l’accueil si le champ est vide ou rechercher le texte saisi. Pour une vidéo précise, saisir les 11 caractères de l'identifiant en respectant les majuscules et choisir Lire ID.
 
-Chaque push sur main déclenche la compilation et une release GitHub. Avec GitHub CLI connecté au dépôt, lancer MAJ SD.command sur Mac avec une seule carte Wii U montée. Le script vérifie la somme SHA-256 et conserve la version précédente en .bak. Aucune mise à jour autonome sur la console.
+Validation matérielle à faire avant diffusion : affichage TV et GamePad, alignement tactile, ouverture de l'accueil, recherche, démarrage du son et de l'image, retour et relance. La compilation seule ne valide aucun de ces points.
 
+Le workflow de cette branche teste les entrées et compile sans publier. Conserver le workflow de production de main lors de l'intégration.
 Modèle Makefile issu de https://github.com/devkitPro/wiiu-examples/tree/master/templates/application_make
