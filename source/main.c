@@ -16,7 +16,9 @@ static void *buffers[2];
 static char url[256];
 static SysAppBrowserArgs args;
 static void draw(int s){
- render(s==SCREEN_DRC,updateStatus());
+ char banner[128];
+ snprintf(banner,sizeof banner,"v%u.%u   |   %s",(unsigned)BUILD_NUM,(unsigned)BUILD_TRY,updateStatus());
+ render(s==SCREEN_DRC,banner);
  int w=854,h=480;
  if(s==SCREEN_TV){
   unsigned bytes=OSScreenGetBufferSizeEx(s);
@@ -70,6 +72,7 @@ int main(void){
  updateStart();
  char lastStatus[96]="";
  bool touched=false,dirty=true;
+ unsigned held=0;
  while(WHBProcIsRunning()){
   if(!ProcUIInForeground()){dirty=true;OSSleepTicks(OSMillisecondsToTicks(30));continue;}
   updateTick();
@@ -77,19 +80,24 @@ int main(void){
   if(dirty){draw(SCREEN_DRC);draw(SCREEN_TV);dirty=false;}
   VPADStatus pad; VPADReadError error;
   if(VPADRead(VPAD_CHAN_0,&pad,1,&error)>0&&error==VPAD_READ_SUCCESS){
-   unsigned b=pad.trigger;
+   unsigned b=pad.trigger|((pad.hold&~held)&(VPAD_BUTTON_L|VPAD_BUTTON_R));
+   held=pad.hold;
    VPADTouchData tp={0};
    VPADGetTPCalibratedPointEx(VPAD_CHAN_0,VPAD_TP_854X480,&tp,&pad.tpNormal);
    bool down=tp.touched&&tp.validity==VPAD_VALID;
-   if(down&&!touched){
+   if((b&VPAD_BUTTON_L)||(down&&!touched&&tp.y<60&&tp.x>=225)){
+    notice="";
+    updatePress();
+    draw(SCREEN_DRC);draw(SCREEN_TV);
+    dirty=true;
+   }else if(down&&!touched){
     int k=typing?hit(tp.x,tp.y):homeHit(tp.x,tp.y);
     if(k>=0){choose(k);dirty=true;}
    }else if(b){
     notice="";
     if(typing)moveCursor(b);
     else moveHome(!!(b&VPAD_BUTTON_RIGHT)-!!(b&VPAD_BUTTON_LEFT),!!(b&VPAD_BUTTON_DOWN)-!!(b&VPAD_BUTTON_UP));
-    if(b&VPAD_BUTTON_L)updatePress();
-    else if(b&VPAD_BUTTON_R)updateCancel();
+    if(b&VPAD_BUTTON_R)updateCancel();
     else if(b&VPAD_BUTTON_B){typing=false;focus=0;}
     else if(!typing){
      if(b&VPAD_BUTTON_A)choose(focus);

@@ -30,6 +30,7 @@ static unsigned char *data;
 static size_t used,limit;
 static char expected[65],status[96]="L  Verifier les mises a jour";
 static bool initialized;
+static unsigned requests;
 static bool number(const char **s,unsigned *out){
  unsigned n=0;
  if(**s<'1'||**s>'9')return false;
@@ -117,7 +118,7 @@ static void begin(int step){
  char url[256];
  if(step==LOOKUP){
   strcpy(url,BASE "latest");OPT(CURLOPT_NOBODY,1L);
-  strcpy(status,"Recherche de MAJ...  R Annuler");
+  snprintf(status,sizeof status,"Verification #%u...  R Annuler",++requests);
  }else{
   snprintf(url,sizeof url,BASE "download/build-%u-%u/%s",version,attempt,step==CHECKSUM?"SHA256SUMS":"Tube-U.wuhb");
   OPT(CURLOPT_FOLLOWLOCATION,1L);OPT(CURLOPT_MAXREDIRS,4L);
@@ -146,7 +147,12 @@ void updateTick(void){
  }
  CURLMsg *msg=curl_multi_info_read(multi,&remaining);long code=0;
  curl_easy_getinfo(easy,CURLINFO_RESPONSE_CODE,&code);
- if(!msg||msg->msg!=CURLMSG_DONE||msg->data.result!=CURLE_OK){end("MAJ hors ligne. L Reessayer");return;}
+ if(!msg||msg->msg!=CURLMSG_DONE){end("Reponse absente. L Reessayer");return;}
+ if(msg->data.result!=CURLE_OK){
+  char error[80];
+  snprintf(error,sizeof error,"Essai %u : reseau %d / HTTP %ld   L Reessayer",requests,(int)msg->data.result,code);
+  end(error);return;
+ }
  if(phase==LOOKUP){
   char *url=NULL;curl_easy_getinfo(easy,CURLINFO_REDIRECT_URL,&url);
   if(code!=302||!parseTag(url)){end("Version inconnue. L Reessayer");return;}
@@ -160,7 +166,13 @@ void updateTick(void){
  }else end(install());
 }
 void updateStart(void){if(phase==IDLE)begin(LOOKUP);}
-void updatePress(void){if(phase==READY)begin(CHECKSUM);else updateStart();}
+void updatePress(void){
+ if(phase==READY)begin(CHECKSUM);
+ else if(phase==LOOKUP)strcpy(status,"Verification en cours. R Annuler");
+ else if(phase==IDLE)updateStart();
+ else if(phase==INSTALLED)strcpy(status,"Deja installee. Ferme et relance Tube U.");
+ else strcpy(status,"Telechargement en cours. R Annuler");
+}
 void updateCancel(void){if(easy||phase==READY)end("MAJ annulee. L Verifier");}
 const char *updateStatus(void){return status;}
 void updateShutdown(void){

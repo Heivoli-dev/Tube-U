@@ -30,7 +30,8 @@ int main(int argc,char **argv){
   updateStart();waitRequest();assert(phase==READY);updatePress();waitRequest();
   assert(phase==INSTALLED&&isApp(APP));old(BACK);
  }else{
-  updateStart();updateCancel();assert(!easy&&phase==IDLE);old(APP);
+  updateStart();assert(phase==LOOKUP);updatePress();assert(strstr(status,"en cours"));updateCancel();assert(!easy&&phase==IDLE);old(APP);
+  updatePress();assert(phase==LOOKUP&&requests==2);updateCancel();
   limit=used=0;assert(!receive("x",1,1,NULL));
   data=calloc(1,0x5000);assert(data);used=78;assert(!readSum());
   used=0x5000;memcpy(data,"WUHB",4);

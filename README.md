@@ -6,7 +6,7 @@ Les trois films sont des raccourcis fixes, pas des recommandations personnalisé
 
 ## Installation et mise à jour
 
-Extraire Tube-U-SD.zip à la racine de la SD ou placer Tube-U.wuhb dans wiiu/apps/Tube-U/. La préversion 6.1 peut rechercher les versions publiques au démarrage. L vérifie ou installe la version proposée. R annule avant écriture. Fermer puis relancer après installation. Ne pas couper l’alimentation pendant le remplacement. Si la permutation est interrompue, restaurer Tube-U.wuhb.bak en Tube-U.wuhb. Le téléchargement est limité à 12 Mio et vérifié par HTTPS et SHA-256 avant et après écriture. La somme n’est pas une signature indépendante.
+Extraire Tube-U-SD.zip à la racine de la SD ou placer Tube-U.wuhb dans wiiu/apps/Tube-U/. La préversion 6.1 peut rechercher les versions publiques au démarrage. L ou un appui sur la barre de version en haut à droite vérifie ou installe la version proposée. En cas d’échec, noter les codes réseau et HTTP. R annule avant écriture. Fermer puis relancer après installation. Ne pas couper l’alimentation pendant le remplacement. Si la permutation est interrompue, restaurer Tube-U.wuhb.bak en Tube-U.wuhb. Le téléchargement est limité à 12 Mio et vérifié par HTTPS et SHA-256 avant et après écriture. La somme n’est pas une signature indépendante.
 
 ## Compilation
 
